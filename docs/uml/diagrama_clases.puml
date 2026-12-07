@@ -1,0 +1,64 @@
+@startuml diagrama_clases
+title Factory Method - Gestión de Soporte Técnico (Diagrama de clases)
+skinparam classAttributeIconSize 0
+
+package "cliente" {
+  class ModuloRecepcion <<Cliente>> {
+    - creador : CreadorSolicitud
+    + reportarFalla(descripcion, equipo) : SolicitudSoporte
+  }
+}
+
+package "creador" {
+  abstract class CreadorSolicitud <<Creador>> {
+    - consecutivo : int
+    - historial : List<SolicitudSoporte>
+    + registrarSolicitud(descripcion, equipo) : SolicitudSoporte
+    + obtenerHistorial() : List<SolicitudSoporte>
+    # {abstract} crearSolicitud(folio, descripcion, equipo) : SolicitudSoporte
+    # {abstract} obtenerPrefijoFolio() : String
+  }
+  class CreadorSolicitudHardware <<CreadorConcreto>> {
+    # crearSolicitud(...) : SolicitudSoporte
+  }
+  class CreadorSolicitudSoftware <<CreadorConcreto>> {
+    # crearSolicitud(...) : SolicitudSoporte
+  }
+  class CreadorSolicitudRed <<CreadorConcreto>> {
+    # crearSolicitud(...) : SolicitudSoporte
+  }
+}
+
+package "producto" {
+  interface SolicitudSoporte <<Producto>> {
+    + obtenerFolio() : String
+    + obtenerTipo() : String
+    + obtenerAreaResponsable() : String
+    + obtenerPrioridad() : Prioridad
+    + obtenerHorasMaximasRespuesta() : int
+    + generarResumen() : String
+  }
+  abstract class SolicitudBase
+  class SolicitudHardware <<ProductoConcreto>>
+  class SolicitudSoftware <<ProductoConcreto>>
+  class SolicitudRed <<ProductoConcreto>>
+  enum Prioridad { BAJA
+MEDIA
+ALTA }
+}
+
+ModuloRecepcion --> CreadorSolicitud : usa
+ModuloRecepcion ..> SolicitudSoporte : usa
+CreadorSolicitud ..> SolicitudSoporte : crea
+CreadorSolicitud <|-- CreadorSolicitudHardware
+CreadorSolicitud <|-- CreadorSolicitudSoftware
+CreadorSolicitud <|-- CreadorSolicitudRed
+SolicitudSoporte <|.. SolicitudBase
+SolicitudBase <|-- SolicitudHardware
+SolicitudBase <|-- SolicitudSoftware
+SolicitudBase <|-- SolicitudRed
+CreadorSolicitudHardware ..> SolicitudHardware : <<create>>
+CreadorSolicitudSoftware ..> SolicitudSoftware : <<create>>
+CreadorSolicitudRed ..> SolicitudRed : <<create>>
+SolicitudSoporte --> Prioridad
+@enduml

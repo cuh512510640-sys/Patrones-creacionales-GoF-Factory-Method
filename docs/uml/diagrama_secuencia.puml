@@ -1,0 +1,22 @@
+@startuml diagrama_secuencia
+title Caso de uso: Registrar solicitud de soporte (variante Red)
+actor "Usuario del laboratorio" as Usuario
+participant "Principal" as Principal
+participant "recepcion : ModuloRecepcion" as Recepcion
+participant "creador : CreadorSolicitudRed" as Creador
+participant "solicitud : SolicitudRed" as Solicitud
+
+Usuario -> Principal : reporta "Sin internet en LAB-3"
+Principal -> Creador ** : new CreadorSolicitudRed()
+Principal -> Recepcion ** : new ModuloRecepcion(creador)
+Principal -> Recepcion : reportarFalla(descripcion, equipo)
+Recepcion -> Creador : registrarSolicitud(descripcion, equipo)
+Creador -> Creador : genera folio "RED-0001"
+Creador -> Creador : crearSolicitud(folio, descripcion, equipo)\n<<método de fábrica>>
+Creador -> Solicitud ** : new SolicitudRed(...)
+Creador -> Creador : agrega al historial
+Creador --> Recepcion : SolicitudSoporte
+Recepcion -> Solicitud : generarResumen()
+Solicitud --> Recepcion : resumen (Prioridad ALTA, 4 h)
+Recepcion --> Usuario : muestra solicitud registrada
+@enduml
